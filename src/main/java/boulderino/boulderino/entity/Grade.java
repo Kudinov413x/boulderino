@@ -1,5 +1,14 @@
 package boulderino.boulderino.entity;
 
+//TODO: It might make sense to integrate different Grading Systems and use a central recalculation function to compare the different gradingTypes
+/**
+ * Defines the available bouldering difficulty grades
+ * based on the Fontainebleau (French) grading scale.
+ *
+ * <p>Each enum constant represents a difficulty level
+ * and provides a corresponding display name for the
+ * user interface.</p>
+ */
 public enum Grade {
     FB1("1"),
     FB1_PLUS("1+"),
@@ -23,7 +32,7 @@ public enum Grade {
     FB7_C("7c"),
     FB8("8"),
     FB8_PLUS("8+");
-    
+
     private final String displayName;
 
     Grade(String displayName) {

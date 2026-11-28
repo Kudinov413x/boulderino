@@ -1,0 +1,27 @@
+{
+    "name": "boulderino",
+    "version": "1.0.0",
+    "description": "",
+    "main": "index.js",
+    "scripts": {
+        "test": "echo \"Error: no test specified\" && exit 1",
+        "format": "prettier --write \"src/**/*.java\"",
+        "format:check": "prettier --check \"src/**/*.java\""
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/Kudinov413x/boulderino.git"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "type": "commonjs",
+    "bugs": {
+        "url": "https://github.com/Kudinov413x/boulderino/issues"
+    },
+    "homepage": "https://github.com/Kudinov413x/boulderino#readme",
+    "devDependencies": {
+        "prettier": "^3.10.1",
+        "prettier-plugin-java": "^2.12.0"
+    }
+}

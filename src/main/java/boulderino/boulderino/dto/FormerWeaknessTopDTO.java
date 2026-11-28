@@ -1,8 +1,7 @@
 package boulderino.boulderino.dto;
 
-import java.util.List;
-
 import boulderino.boulderino.entity.Grade;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

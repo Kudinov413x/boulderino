@@ -7,6 +7,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class GradeStatsResponseDTO {
+
     private Grade grade;
     private double successRate;
     private double flashRate;

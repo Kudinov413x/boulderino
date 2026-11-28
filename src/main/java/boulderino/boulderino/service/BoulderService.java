@@ -1,20 +1,25 @@
 package boulderino.boulderino.service;
 
 import boulderino.boulderino.dto.BoulderCreateDTO;
-import boulderino.boulderino.dto.BoulderUpdateDTO;
 import boulderino.boulderino.dto.BoulderResponseDTO;
+import boulderino.boulderino.dto.BoulderUpdateDTO;
 import boulderino.boulderino.entity.Boulder;
 import boulderino.boulderino.entity.User;
 import boulderino.boulderino.repository.AttemptsRepository;
 import boulderino.boulderino.repository.BoulderAttemptsStats;
 import boulderino.boulderino.repository.BoulderRepository;
 import jakarta.transaction.Transactional;
-
-import org.springframework.stereotype.Service;
-
 import java.util.List;
 import java.util.Map;
+import org.springframework.stereotype.Service;
 
+/**
+ * Service responsible for managing boulders and their associated attempt statistics.
+ *
+ * <p>Provides operations for retrieving, creating, updating, and deleting
+ * boulders belonging to users. Also handles the mapping of boulder entities
+ * and attempt statistics into response DTOs.</p>
+ */
 @Service
 public class BoulderService {
 
@@ -22,14 +27,21 @@ public class BoulderService {
     private final AttemptsRepository attemptsRepository;
 
     public BoulderService(BoulderRepository boulderRepository, AttemptsRepository attemptsRepository) {
-
         this.boulderRepository = boulderRepository;
         this.attemptsRepository = attemptsRepository;
     }
 
-    // Alle Boulder eines Users
+    /**
+     * Retrieves all boulders belonging to the specified user, including their
+     * aggregated attempt statistics.
+     *
+     * <p>Statistics for all boulders are retrieved in a single query to avoid
+     * unnecessary individual database queries.</p>
+     *
+     * @param user the user whose boulders should be retrieved
+     * @return a list of boulder response DTOs, or an empty list if the user has no boulders
+     */
     public List<BoulderResponseDTO> getAllBouldersByUser(User user) {
-
         List<Boulder> boulders = boulderRepository.findByUser(user);
 
         if (boulders.isEmpty()) {
@@ -38,42 +50,48 @@ public class BoulderService {
 
         // Statistik für alle Boulder mit einer Query laden
         Map<Long, BoulderAttemptsStats> statsByBoulderId = attemptsRepository
-                        .getStatsForBoulders(boulders)
-                        .stream()
-                        .collect(
-                                java.util.stream.Collectors.toMap(
-                                        BoulderAttemptsStats::getBoulderId,
-                                        stats -> stats
-                                )
-                        );
+            .getStatsForBoulders(boulders)
+            .stream()
+            .collect(java.util.stream.Collectors.toMap(BoulderAttemptsStats::getBoulderId, stats -> stats));
 
-        return boulders.stream().map(boulder ->
-                        toResponseDTO(
-                                boulder,
-                                statsByBoulderId.get(boulder.getId())
-                        )
-                ).toList();
+        return boulders
+            .stream()
+            .map(boulder -> toResponseDTO(boulder, statsByBoulderId.get(boulder.getId())))
+            .toList();
     }
 
-    // Boulder eines Users anhand der ID finden
+    /**
+     * Retrieves a specific boulder belonging to the specified user, including
+     * its attempt statistics.
+     *
+     * @param id the ID of the boulder
+     * @param user the user requesting the boulder
+     * @return the boulder represented as a response DTO
+     * @throws java.util.NoSuchElementException if the boulder does not exist or does not belong to the user
+     */
     public BoulderResponseDTO getBoulderById(Long id, User user) {
-
-        Boulder boulder = boulderRepository.findById(id)
-                .filter(b -> b.getUser().equals(user))
-                .orElseThrow();
+        Boulder boulder = boulderRepository
+            .findById(id)
+            .filter(b -> b.getUser().equals(user))
+            .orElseThrow();
 
         BoulderAttemptsStats stats = attemptsRepository
-                        .getStatsForBoulders(List.of(boulder))
-                        .stream()
-                        .findFirst()
-                        .orElse(null);
+            .getStatsForBoulders(List.of(boulder))
+            .stream()
+            .findFirst()
+            .orElse(null);
 
         return toResponseDTO(boulder, stats);
     }
 
-    // Neuen Boulder für einen User erstellen
+    /**
+     * Creates a new boulder for the specified user using the provided data.
+     *
+     * @param request the data required to create the boulder
+     * @param user the user who owns the boulder
+     * @return the saved boulder entity
+     */
     public Boulder createBoulder(BoulderCreateDTO request, User user) {
-
         Boulder boulder = new Boulder();
 
         boulder.setName(request.getName());
@@ -87,11 +105,21 @@ public class BoulderService {
         return boulderRepository.save(boulder);
     }
 
-    // Boulder eines Users ändern
+    /**
+     * Updates an existing boulder belonging to the specified user.
+     *
+     * <p>Only fields with non-null values are updated. The boulder name is
+     * updated only if the provided value is not blank.</p>
+     *
+     * @param id the ID of the boulder to update
+     * @param request the update data
+     * @param user the user requesting the update
+     * @return the updated boulder represented as a response DTO
+     * @throws java.util.NoSuchElementException if the boulder does not exist or does not belong to the user
+     */
     public BoulderResponseDTO updateBoulder(Long id, BoulderUpdateDTO request, User user) {
-
         Boulder existingBoulder = getBoulderEntityById(id, user);
-        
+
         if (request.getName() != null && !request.getName().isBlank()) {
             existingBoulder.setName(request.getName());
         }
@@ -109,15 +137,11 @@ public class BoulderService {
         }
 
         if (request.getRouteCharacter() != null) {
-            existingBoulder.setRouteCharacter(
-                    request.getRouteCharacter()
-            );
+            existingBoulder.setRouteCharacter(request.getRouteCharacter());
         }
 
         if (request.getClimbingStyle() != null) {
-            existingBoulder.setClimbingStyle(
-                    request.getClimbingStyle()
-            );
+            existingBoulder.setClimbingStyle(request.getClimbingStyle());
         }
 
         Boulder updatedBoulder = boulderRepository.save(existingBoulder);
@@ -125,20 +149,35 @@ public class BoulderService {
         return toResponseDTO(updatedBoulder, null);
     }
 
-    // Boulder eines Users löschen
+    /**
+     * Deletes a boulder belonging to the specified user.
+     *
+     * @param id the ID of the boulder to delete
+     * @param user the user requesting the deletion
+     * @throws java.util.NoSuchElementException if the boulder does not exist or does not belong to the user
+     */
     @Transactional
     public void deleteBoulder(Long id, User user) {
-
         Boulder existingBoulder = getBoulderEntityById(id, user);
 
         boulderRepository.delete(existingBoulder);
     }
 
-    // Entity -> ResponseDTO
+    /**
+     * Converts a boulder entity and its optional attempt statistics into a
+     * response DTO.
+     *
+     * <p>Maps the boulder's properties, progress indicators, and aggregated
+     * attempt statistics. Missing statistics are represented by zero values.</p>
+     *
+     * @param boulder the boulder entity to convert
+     * @param stats the aggregated attempt statistics, or null if unavailable
+     * @return the response DTO containing the boulder data and statistics
+     */
     private BoulderResponseDTO toResponseDTO(Boulder boulder, BoulderAttemptsStats stats) {
         BoulderResponseDTO response = new BoulderResponseDTO();
 
-        // Grunddaten
+        // Boulder information
         response.setId(boulder.getId());
         response.setName(boulder.getName());
         response.setGrade(boulder.getGrade());
@@ -147,22 +186,17 @@ public class BoulderService {
         response.setRouteCharacter(boulder.getRouteCharacter());
         response.setClimbingStyle(boulder.getClimbingStyle());
 
-        // Boulder-Status
+        // Boulder state
         response.setFirstAscent(Boolean.TRUE.equals(boulder.getFirstAscent()));
         response.setFirstAscentDate(boulder.getFirstAscentDate());
         response.setFlashed(Boolean.TRUE.equals(boulder.getFlashed()));
 
-        // Attempts-Statistik
+        // Attempts statistics
         if (stats != null) {
-
-            response.setTotalTries(stats.getTotalTries() != null ? stats.getTotalTries() : 0 );
-
-            response.setTotalTops(stats.getTotalTops() != null ? stats.getTotalTops().intValue() : 0 );
-
-            response.setTotalZones(stats.getTotalZones() != null ? stats.getTotalZones().intValue() : 0 );
-
-        }
-        else {
+            response.setTotalTries(stats.getTotalTries() != null ? stats.getTotalTries() : 0);
+            response.setTotalTops(stats.getTotalTops() != null ? stats.getTotalTops().intValue() : 0);
+            response.setTotalZones(stats.getTotalZones() != null ? stats.getTotalZones().intValue() : 0);
+        } else {
             response.setTotalTries(0);
             response.setTotalTops(0);
             response.setTotalZones(0);
@@ -170,14 +204,18 @@ public class BoulderService {
         return response;
     }
 
-    // Hilfsmethode für Operationen, die die Entity benötigen
+    /**
+     * Retrieves a boulder entity if it belongs to the specified user.
+     *
+     * @param id the ID of the boulder
+     * @param user the user requesting the boulder
+     * @return the matching boulder entity
+     * @throws java.util.NoSuchElementException if the boulder does not exist or does not belong to the user
+     */
     private Boulder getBoulderEntityById(Long id, User user) {
-
-        return boulderRepository.findById(id)
-                .filter(
-                        boulder ->
-                                boulder.getUser().equals(user)
-                )
-                .orElseThrow();
+        return boulderRepository
+            .findById(id)
+            .filter(boulder -> boulder.getUser().equals(user))
+            .orElseThrow();
     }
 }

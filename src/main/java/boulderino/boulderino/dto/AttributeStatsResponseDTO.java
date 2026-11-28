@@ -6,6 +6,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class AttributeStatsResponseDTO {
+
     private String attribute;
 
     private long amountOfTriedBoulders;
@@ -19,7 +20,7 @@ public class AttributeStatsResponseDTO {
 
     private double averageAttemptsUntilTop;
     private double averageTriesOnOpenProjects;
-    
+
     private String avgGrade;
     private String maxGrade;
     private String highestProjectZoneGrade;

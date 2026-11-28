@@ -6,6 +6,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class DashboardStatDTO {
+
     private long sessionsLastThirtyDays;
     private long topsLastThirtyDays;
     private long projectsLastThirtyDays;

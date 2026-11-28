@@ -10,6 +10,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class SessionPerformanceInsightDTO {
+
     private String metric;
     private double currentValue;
     private double medianValue;

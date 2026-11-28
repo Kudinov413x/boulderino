@@ -1,10 +1,9 @@
 package boulderino.boulderino.dto;
 
 import boulderino.boulderino.entity.HighlightType;
+import java.time.LocalDate;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.time.LocalDate;
 
 @Getter
 @Setter

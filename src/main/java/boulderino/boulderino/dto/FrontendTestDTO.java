@@ -12,7 +12,7 @@ public class FrontendTestDTO {
     private int totalTriedBoulders;
     private int totalToppedBoulders;
 
-    public FrontendTestDTO(String u, String maxGrade, int totalTriedB, int totalTopB){
+    public FrontendTestDTO(String u, String maxGrade, int totalTriedB, int totalTopB) {
         this.username = u;
         this.maxGrade = maxGrade;
         this.totalTriedBoulders = totalTriedB;

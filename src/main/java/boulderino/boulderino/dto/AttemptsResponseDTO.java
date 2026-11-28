@@ -9,8 +9,10 @@ import lombok.Setter;
 public class AttemptsResponseDTO {
 
     private Long id;
+
     @PositiveOrZero
     private Integer tries;
+
     private Boolean done;
     private Boolean zone;
     private Long sessionId;

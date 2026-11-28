@@ -6,6 +6,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class FilteredProgressDTO {
+
     private long amountOfTriedBoulders;
     private long amountOfTops;
     private long openProjects;

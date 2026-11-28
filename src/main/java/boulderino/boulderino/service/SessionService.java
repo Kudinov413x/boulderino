@@ -1,24 +1,27 @@
 package boulderino.boulderino.service;
 
-import boulderino.boulderino.dto.SessionUpdateDTO;
 import boulderino.boulderino.dto.SessionCreateDTO;
-import boulderino.boulderino.dto.SessionResponseDTO;
 import boulderino.boulderino.dto.SessionDetailsResponseDTO;
 import boulderino.boulderino.dto.SessionNotesDTO;
-import boulderino.boulderino.entity.Session;
-import boulderino.boulderino.entity.Boulder;
+import boulderino.boulderino.dto.SessionResponseDTO;
+import boulderino.boulderino.dto.SessionUpdateDTO;
 import boulderino.boulderino.entity.Attempts;
+import boulderino.boulderino.entity.Boulder;
+import boulderino.boulderino.entity.Session;
 import boulderino.boulderino.entity.User;
+import boulderino.boulderino.repository.AttemptsRepository;
+import boulderino.boulderino.repository.BoulderRepository;
 import boulderino.boulderino.repository.SessionRepository;
 import jakarta.transaction.Transactional;
-import boulderino.boulderino.repository.AttemptsRepository;
-import org.springframework.stereotype.Service;
-import boulderino.boulderino.repository.BoulderRepository;
-
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.stereotype.Service;
 
+/**
+ * Provides operations for creating, retrieving, updating, and deleting climbing sessions.
+ * Also handles session details, notes, and session-related queries.
+ */
 @Service
 public class SessionService {
 
@@ -26,36 +29,55 @@ public class SessionService {
     private final AttemptsRepository attemptsRepository;
     private final BoulderRepository boulderRepository;
 
+    /**
+     * Creates the service with the repositories required to manage sessions and their attempts.
+     *
+     * @param sessionRepository repository for session persistence and queries
+     * @param attemptsRepository repository for retrieving attempts associated with sessions
+     * @param boulderRepository repository for retrieving boulders
+     */
     public SessionService(
-            SessionRepository sessionRepository,
-            AttemptsRepository attemptsRepository,
-            BoulderRepository boulderRepository) {
-
+        SessionRepository sessionRepository,
+        AttemptsRepository attemptsRepository,
+        BoulderRepository boulderRepository
+    ) {
         this.sessionRepository = sessionRepository;
         this.attemptsRepository = attemptsRepository;
         this.boulderRepository = boulderRepository;
     }
 
-    // Alle Sessions eines Users
+    /**
+     * Retrieves all sessions belonging to a user, ordered by date and ID in descending order.
+     *
+     * @param user the user whose sessions should be retrieved
+     * @return a list of session response DTOs
+     */
     public List<SessionResponseDTO> getAllSessionsByUser(User user) {
-
-        return sessionRepository.findByUserOrderByDateDescIdDesc(user)
-                .stream()
-                .map(this::toResponseDTO)
-                .toList();
+        return sessionRepository.findByUserOrderByDateDescIdDesc(user).stream().map(this::toResponseDTO).toList();
     }
 
-    // Eine Session eines Users anhand der ID finden
+    /**
+     * Retrieves a specific session belonging to a user.
+     *
+     * @param id the ID of the session
+     * @param user the user who owns the session
+     * @return the session as a response DTO
+     */
     public SessionResponseDTO getSessionById(Long id, User user) {
-
         Session session = getSessionEntityById(id, user);
 
         return toResponseDTO(session);
     }
 
-    // Neue Session für einen User erstellen
+    /**
+     * Creates a new session for the specified user using the provided request data.
+     * The session date is initialized to the current date.
+     *
+     * @param request the data required to create the session
+     * @param user the user who owns the new session
+     * @return the saved session entity
+     */
     public Session createSession(SessionCreateDTO request, User user) {
-
         Session session = new Session();
 
         session.setDate(LocalDate.now());
@@ -66,12 +88,16 @@ public class SessionService {
         return sessionRepository.save(session);
     }
 
-    // Session eines Users ändern
-    public SessionResponseDTO updateSession(
-            Long id,
-            SessionUpdateDTO request,
-            User user) {
-
+    /**
+     * Updates the properties of an existing session.
+     * Only fields provided with valid values in the request are changed.
+     *
+     * @param id the ID of the session to update
+     * @param request the data containing the requested changes
+     * @param user the user who owns the session
+     * @return the updated session as a response DTO
+     */
+    public SessionResponseDTO updateSession(Long id, SessionUpdateDTO request, User user) {
         Session existingSession = getSessionEntityById(id, user);
 
         if (request.getDate() != null) {
@@ -91,18 +117,26 @@ public class SessionService {
         return toResponseDTO(updatedSession);
     }
 
-    // Session eines Users löschen
+    /**
+     * Deletes a session belonging to the specified user.
+     *
+     * @param id the ID of the session to delete
+     * @param user the user who owns the session
+     */
     @Transactional
     public void deleteSession(Long id, User user) {
-
         Session existingSession = getSessionEntityById(id, user);
 
         sessionRepository.delete(existingSession);
     }
 
-    // Entity -> ResponseDTO
+    /**
+     * Converts a session entity into its corresponding response DTO.
+     *
+     * @param session the session entity to convert
+     * @return the mapped session response DTO
+     */
     private SessionResponseDTO toResponseDTO(Session session) {
-
         SessionResponseDTO response = new SessionResponseDTO();
 
         response.setId(session.getId());
@@ -113,15 +147,28 @@ public class SessionService {
         return response;
     }
 
-    // Session Entity anhand ID und User holen
+    /**
+     * Retrieves a session by its ID and verifies that it belongs to the specified user.
+     *
+     * @param id the ID of the session
+     * @param user the user who must own the session
+     * @return the matching session entity
+     * @throws java.util.NoSuchElementException if the session does not exist or belongs to another user
+     */
     private Session getSessionEntityById(Long id, User user) {
-
-        return sessionRepository.findById(id)
-                .filter(session -> session.getUser().equals(user))
-                .orElseThrow();
+        return sessionRepository
+            .findById(id)
+            .filter(session -> session.getUser().equals(user))
+            .orElseThrow();
     }
 
-    // Spezielle Methode um den Namen einer Session wieder zurückzusetzen
+    /**
+     * Resets the name of a session to null.
+     *
+     * @param id the ID of the session
+     * @param user the user who owns the session
+     * @return the updated session as a response DTO
+     */
     public SessionResponseDTO resetSessionName(Long id, User user) {
         Session session = getSessionEntityById(id, user);
         session.setName(null);
@@ -129,24 +176,34 @@ public class SessionService {
         return toResponseDTO(updatedSession);
     }
 
-    //Infos über alle Attempts innerhalb einer Session angeben
+    /**
+     * Retrieves detailed information about all attempts belonging to a session.
+     * Verifies that the session belongs to the specified user before retrieving its attempts.
+     *
+     * @param sessionId the ID of the session
+     * @param user the user who owns the session
+     * @return a list of session detail response DTOs
+     */
     public List<SessionDetailsResponseDTO> getSessionDetails(Long sessionId, User user) {
-
-        // Prüfen, ob die Session existiert
-        // und dem eingeloggten User gehört
-        sessionRepository.findById(sessionId)
-                .filter(session -> session.getUser().equals(user))
-                .orElseThrow();
+        sessionRepository
+            .findById(sessionId)
+            .filter(session -> session.getUser().equals(user))
+            .orElseThrow();
 
         return attemptsRepository
-                .findBySessionIdAndSessionUser(sessionId, user)
-                .stream()
-                .map(this::toSessionDetailsResponseDTO)
-                .toList();
+            .findBySessionIdAndSessionUser(sessionId, user)
+            .stream()
+            .map(this::toSessionDetailsResponseDTO)
+            .toList();
     }
 
+    /**
+     * Converts an attempt and its associated boulder into a session detail response DTO.
+     *
+     * @param attempt the attempt containing the session and boulder information
+     * @return the mapped session detail response DTO
+     */
     private SessionDetailsResponseDTO toSessionDetailsResponseDTO(Attempts attempt) {
-
         SessionDetailsResponseDTO response = new SessionDetailsResponseDTO();
 
         response.setAttemptId(attempt.getId());
@@ -169,44 +226,62 @@ public class SessionService {
         return response;
     }
 
-    // gibt alle Sessions eines Users mit dem heutigen Datum zurück
+    /**
+     * Retrieves all sessions belonging to a user that have the current date.
+     *
+     * @param user the user whose sessions should be retrieved
+     * @return a list of today's sessions as response DTOs
+     */
     public List<SessionResponseDTO> getTodaySessions(User user) {
-        return sessionRepository
-                .findByUserAndDate(user, LocalDate.now())
-                .stream()
-                .map(this::toResponseDTO)
-                .toList();
+        return sessionRepository.findByUserAndDate(user, LocalDate.now()).stream().map(this::toResponseDTO).toList();
     }
 
-    // ermittelt die letzte Session die nicht heute ist fürs dashboard im frontend
+    /**
+     * Retrieves the most recent session before the current date.
+     * This is used to display the latest previous session on the dashboard.
+     *
+     * @param user the user whose previous session should be retrieved
+     * @return an optional containing the latest previous session, or empty if none exists
+     */
     public Optional<SessionResponseDTO> getLatestSessionExceptToday(User user) {
-
         return sessionRepository
-                .findFirstByUserAndDateBeforeOrderByDateDescIdDesc(
-                        user,
-                        LocalDate.now()
-                )
-                .map(this::toResponseDTO);
+            .findFirstByUserAndDateBeforeOrderByDateDescIdDesc(user, LocalDate.now())
+            .map(this::toResponseDTO);
     }
 
-    //sucht alle Sessions, in denen sich ein Attempt zu einem Boulder befindet
+    /**
+     * Finds all sessions in which the specified user has attempted a particular boulder.
+     * Verifies that the boulder belongs to the user before retrieving the sessions.
+     *
+     * @param boulderId the ID of the boulder
+     * @param user the user whose attempts should be considered
+     * @return a list of sessions containing attempts for the specified boulder
+     */
     public List<SessionResponseDTO> getSessionsByBoulder(Long boulderId, User user) {
-
-        Boulder boulder = boulderRepository.findById(boulderId)
-                .filter(b -> b.getUser().equals(user))
-                .orElseThrow();
+        Boulder boulder = boulderRepository
+            .findById(boulderId)
+            .filter(b -> b.getUser().equals(user))
+            .orElseThrow();
 
         return attemptsRepository
-                .findSessionsByBoulderAndUser(boulder, user)
-                .stream()
-                .map(this::toResponseDTO)
-                .toList();
+            .findSessionsByBoulderAndUser(boulder, user)
+            .stream()
+            .map(this::toResponseDTO)
+            .toList();
     }
 
-    //Lesen und Updaten von Notizen
+    /**
+     * Retrieves the notes associated with a session.
+     *
+     * @param sessionId the ID of the session
+     * @param user the user who owns the session
+     * @return a DTO containing the session notes
+     * @throws RuntimeException if the session cannot be found for the specified user
+     */
     public SessionNotesDTO getSessionNotes(Long sessionId, User user) {
-        Session session = sessionRepository.findByIdAndUser(sessionId, user)
-                .orElseThrow(() -> new RuntimeException("Session not found"));
+        Session session = sessionRepository
+            .findByIdAndUser(sessionId, user)
+            .orElseThrow(() -> new RuntimeException("Session not found"));
 
         SessionNotesDTO dto = new SessionNotesDTO();
         dto.setNotes(session.getNotes());
@@ -214,13 +289,19 @@ public class SessionService {
         return dto;
     }
 
-    public SessionNotesDTO updateSessionNotes(
-            Long sessionId,
-            SessionNotesDTO request,
-            User user
-    ) {
-        Session session = sessionRepository.findByIdAndUser(sessionId, user)
-                .orElseThrow(() -> new RuntimeException("Session not found"));
+    /**
+     * Updates the notes associated with a session.
+     *
+     * @param sessionId the ID of the session
+     * @param request the DTO containing the new notes
+     * @param user the user who owns the session
+     * @return a DTO containing the saved session notes
+     * @throws RuntimeException if the session cannot be found for the specified user
+     */
+    public SessionNotesDTO updateSessionNotes(Long sessionId, SessionNotesDTO request, User user) {
+        Session session = sessionRepository
+            .findByIdAndUser(sessionId, user)
+            .orElseThrow(() -> new RuntimeException("Session not found"));
 
         session.setNotes(request.getNotes());
 
@@ -231,5 +312,4 @@ public class SessionService {
 
         return dto;
     }
-
 }

@@ -26,6 +26,4 @@ public class CompareAttributeDTO {
     private double gradeAvgTop;
 
     private double gradeAvgFlash;
-
-    
 }

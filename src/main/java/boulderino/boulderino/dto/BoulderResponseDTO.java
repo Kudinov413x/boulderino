@@ -1,12 +1,11 @@
 package boulderino.boulderino.dto;
 
-import java.time.LocalDate;
-
 import boulderino.boulderino.entity.ClimbingStyle;
 import boulderino.boulderino.entity.Grade;
 import boulderino.boulderino.entity.GripType;
 import boulderino.boulderino.entity.RouteCharacter;
 import boulderino.boulderino.entity.WallAngle;
+import java.time.LocalDate;
 import lombok.Getter;
 import lombok.Setter;
 

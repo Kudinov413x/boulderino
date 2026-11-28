@@ -7,6 +7,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class SessionAttemptInsightDTO {
+
     private BoulderInsightDTO boulder;
     private Grade grade;
     private int tries;

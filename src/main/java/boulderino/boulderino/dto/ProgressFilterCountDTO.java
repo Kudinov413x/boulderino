@@ -8,6 +8,7 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 public class ProgressFilterCountDTO {
+
     private String value;
     private long count;
 }
