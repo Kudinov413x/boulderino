@@ -1,4 +1,4 @@
-# Above The Clouds – Frontend
+# Above The Clouds – Backend
 
 ## Overview
 
@@ -8,27 +8,7 @@ The original development name of the application has been `boulderino`, which ma
 
 The application goes beyond basic session tracking by providing detailed statistics, personalized performance insights, and visualizations based on a user's climbing history.
 
-This repository contains the frontend application, built with Vue.js. It communicates with a separate backend REST API to manage climbing sessions and retrieve performance-related data.
-
-## Screenshots
-
-**Dashboard**
-
-![Dashboard](docs/screenshots/ATC_DashBoard1.PNG)
-
-**Creating Boulder Routes**
-
-![Creating Boulder Routes](docs/screenshots/ATC_CreatingNewBoulder.PNG)
-
-**In-depth Performance Analysis based on Attributes**
-
-![In-depth Performance Analysis](docs/screenshots/ATC_ProgressView6.PNG)
-
-**Insights & Highlights**
-
-![Insights & Highlights](docs/screenshots/ATC_SessionStats3.PNG)
-
-For a complete visual overview and more detailed explanation of all application views and features, see the [Screenshot Gallery](docs/screenshots/README.md).
+This repository contains the backend application, built with Java using a Spring Boot Framework. It offers a REST API to manage climbing sessions and retrieve performance-related data.
 
 ## Features
 
@@ -69,7 +49,7 @@ and the communication between frontend, backend and database.
 
 The backend uses four main entities to represent the core data of the bouldering diary:
 
-- **User:** Represents an user and stores user-related information. Primarily used for logins and authorization.
+- **User:** Represents a user and stores user-related information. Primarily used for logins and authorization.
 - **Session:** Represents a bouldering session and contains information about an individual training or climbing session.
 - **Boulder:** Represents a climbing problem with its associated attributes.
 - **Attempts:** Represents individual attempts made by a user on a boulder within a session.
@@ -88,80 +68,73 @@ Boulder characteristics are represented using Java enums to ensure consistent an
 
 ### Prerequisites
 
-- Build Tool: Apache Maven über Maven Wrapper
-- Maven Version: 3.9.16
-- Maven Wrapper Version: 3.3.4
-- Java: JDK 26 laut deiner pom.xml
-- Windows: mvnw.cmd
-- Linux/macOS: ./mvnw
+Make sure the following software is installed:
 
-### Installation
+- **Java JDK 26**
+- **MariaDB**
+- **Git**
 
-Clone the repository:
+Apache Maven does not need to be installed separately, as the project includes the Maven Wrapper.
 
-```bash
-git clone https://github.com/Kudinov413x/boulderino-Frontend
-```
-
-Navigate to the project directory:
+### 1. Clone the Repository
 
 ```bash
-cd boulderino-Frontend
+git clone https://github.com/Kudinov413x/boulderino.git
 ```
-
-Install the dependencies:
 
 ```bash
-npm ci
+cd boulderino
 ```
 
-### Configuration
+### 2. Create the Database
 
-The frontend communicates with the Spring Boot backend through a centralized API configuration.
+Start your MariaDB server and create a database named `boulderino`:
 
-The backend API URL is currently defined in `src/services/api.ts`:
-
-```typescript
-const API_URL = "http://localhost:8080";
+```sql
+CREATE DATABASE boulderino;
 ```
 
-By default, the frontend expects the backend to be running locally on port `8080`.
+The database name can be changed in `src/main/resources/application.properties` if you want to use a different name for your database.
 
-If the backend is hosted at a different address or port, update the `API_URL` constant accordingly.
+### 3. Configure the Application
 
-### Run the Development Server
+The database connection is configured in `src/main/resources/application.properties`.
+
+Default configuration:
+
+| Property          | Default value                              |
+| ----------------- | ------------------------------------------ |
+| Database URL      | `jdbc:mariadb://localhost:3306/boulderino` |
+| Database username | `root`                                     |
+| Database password | Empty                                      |
+
+The database credentials can be overridden using the environment variables `DB_USERNAME` and `DB_PASSWORD`.
+
+### 4. Start the Backend
+
+On Windows:
 
 ```bash
-npm run dev
+.\mvnw.cmd spring-boot:run
 ```
 
-Vite will display the local development URL in the terminal.
+On Linux/macOS:
 
-## Desktop Application (Windows)
+```bash
+./mvnw spring-boot:run
+```
 
-In addition to the development setup, Above the Clouds is available as a standalone Windows desktop application built with Electron.
+The Maven Wrapper automatically downloads the configured Maven version if it is not already available.
 
-The application bundles all required components:
+After startup, the backend REST API is available at:
 
-- **Frontend:** Vue.js application
-- **Backend:** Java Spring Boot REST API
-- **Database:** MariaDB
+`http://localhost:8080`
 
-The backend and database are automatically started when launching the desktop application. Users do not need to manually start individual components or configure the development environment.
+and you can interact with it by using Swagger UI:
 
-### Installation
+`http://localhost:8080/swagger-ui/index.html`
 
-A prebuilt Windows installer (`.exe`) is available through GitHub Releases.
-
-**[Download the latest Windows release](https://github.com/Kudinov413x/boulderino-Frontend/releases/latest)**
-
-To install the application:
-
-1. Download the Windows installer (`.exe`).
-2. Run the installer and follow the installation instructions.
-3. Launch Above the Clouds using the desktop shortcut.
-
-After installation, the application can be used directly without manually starting the frontend, backend, or database.
+You can also connect your backend to the frontend application and interact with it through the frontend.
 
 ## API Documentation
 
@@ -195,7 +168,7 @@ It provides machine-readable API specification as JSON.
 
 ## Related Repository
 
-- [Boulder Diary – Backend](https://github.com/Kudinov413x/boulderino)
+- [Boulder Diary – Frontend](https://github.com/Kudinov413x/boulderino-Frontend)
 
 ## Future Improvements
 
@@ -204,8 +177,7 @@ It provides machine-readable API specification as JSON.
 - **AI-assisted boulder creation:** Introduce a feature that allows users to create boulder problems from pictures by analyzing them with AI.
 - **Personalized training strategies:** Implement features for individual training strategies and long-term training plans.
 - **Further testing and optimization:** Expand test coverage and continuously improve application performance and maintainability.
-- **Web Hosting:** Deploy the frontend and backend to a web server and connect them to a remotely hosted database to make the application accessible as a web service.
-- **Mobile-responsive layouts:** In case of web hosting, the user interface should be adapted for mobile devices to ensure a consistent user experience across different screen sizes. Initial groundwork for responsive layouts is already present in the codebase, but further adjustments are needed.
+- **Web Hosting:** Deploy the backend API and database to a remote environment to make the application accessible outside the local development setup.
 
 ## Author
 
