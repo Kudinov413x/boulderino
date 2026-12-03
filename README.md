@@ -26,8 +26,6 @@ The backend provides the REST API and business logic for the Above the Clouds bo
 
 ## Tech Stack
 
-## Tech Stack
-
 - **Programming Language:** Java 26
 - **Backend Framework:** Spring Boot 4.1.2
 - **REST API:** Spring WebMVC
