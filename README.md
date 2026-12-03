@@ -26,10 +26,18 @@ The backend provides the REST API and business logic for the Above the Clouds bo
 
 ## Tech Stack
 
-- **Frontend:** Vue.js, TypeScript, Vite
-- **Backend:** Java 26, Spring Boot 4.1.2 (Spring Web, Spring Security), Spring Data JPA (Hibernate), Maven
+## Tech Stack
+
+- **Programming Language:** Java 26
+- **Backend Framework:** Spring Boot 4.1.2
+- **REST API:** Spring WebMVC
+- **Persistence:** Spring Data JPA, Hibernate
 - **Database:** MariaDB
-- **API:** REST (Spring WebMVC)
+- **Security:** Spring Security, JSON Web Tokens (JWT)
+- **API Documentation:** OpenAPI, Swagger UI
+- **Validation:** Spring Boot Validation
+- **Build Tool:** Apache Maven (Maven Wrapper)
+- **Additional Libraries:** Lombok, JJWT
 
 ## Architecture
 
@@ -98,30 +106,49 @@ The database name can be changed in `src/main/resources/application.properties` 
 
 ### 3. Configure the Application
 
-The database connection is configured in `src/main/resources/application.properties`.
+The application configuration is defined in `src/main/resources/application.properties`.
 
-Default configuration:
+**Database Configuration**
+
+The default database connection settings are:
 
 | Property          | Default value                              |
 | ----------------- | ------------------------------------------ |
 | Database URL      | `jdbc:mariadb://localhost:3306/boulderino` |
 | Database username | `root`                                     |
 | Database password | Empty                                      |
+| Database name     | `boulderino`                               |
 
 The database credentials can be overridden using the environment variables `DB_USERNAME` and `DB_PASSWORD`.
+
+The database must be created manually before starting the application.
+
+**JWT Configuration**
+
+The application uses JSON Web Tokens (JWT) for authentication.
+
+The JWT signing secret must be provided through the `JWT_SECRET` environment variable.
+
+**CORS Configuration**
+
+Cross-Origin Resource Sharing (CORS) is configured in `CorsConfig.java`.
+
+By default, requests from the local Vue.js development server at `http://localhost:5173` are permitted.
+
+Additional frontend origins must be configured when deploying the application to a different environment.
+
+**Database Schema**
+
+Hibernate is configured with `ddl-auto=update`, which automatically updates the database schema based on the application's entity definitions.
+
+This setting is intended for development environments.
 
 ### 4. Start the Backend
 
 On Windows:
 
 ```bash
-.\mvnw.cmd spring-boot:run
-```
-
-On Linux/macOS:
-
-```bash
-./mvnw spring-boot:run
+mvnw spring-boot:run
 ```
 
 The Maven Wrapper automatically downloads the configured Maven version if it is not already available.
@@ -165,6 +192,17 @@ The OpenAPI specification is available at:
 `http://localhost:8080/v3/api-docs`
 
 It provides machine-readable API specification as JSON.
+
+### Authentication & Security
+
+The backend uses Spring Security and JSON Web Tokens (JWT) to secure the REST API.
+
+- **Authentication:** Users authenticate using their email address and password.
+- **Password Security:** Passwords are securely hashed using Spring Security's password encoding mechanism.
+- **Token Generation:** After successful authentication, the backend generates a signed JWT containing the user's email address.
+- **Token Validation:** Incoming requests are authenticated by validating the JWT signature, expiration time, and user identity.
+- **Stateless Authentication:** The application uses stateless session management. Authentication information is provided through the HTTP Authorization header using the Bearer token scheme.
+- **Access Control:** Login, registration, and API documentation endpoints are publicly accessible. All other endpoints require authentication.
 
 ## Related Repository
 
